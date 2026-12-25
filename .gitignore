@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+.pytest_cache/
+inputs/
+private/
+*.xpt
+*.sav
+*.dta
+*.parquet
+*.pkl
+.env
