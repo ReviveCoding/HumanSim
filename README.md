@@ -1,7 +1,7 @@
 # HumanSim
 
 [![Verify](https://github.com/ReviveCoding/HumanSim/actions/workflows/check.yml/badge.svg)](https://github.com/ReviveCoding/HumanSim/actions/workflows/check.yml)
-[Technical report (PDF)](docs/HumanSim_Technical_Report.pdf) · [LaTeX source](docs/HumanSim_Technical_Report.tex) · [Release v2.0.0](https://github.com/ReviveCoding/HumanSim/releases/tag/v2.0.0) · [Model and data](docs/methods.md) · [Statistical checks](docs/evidence.md)
+[Research brief (2-page PDF)](docs/HumanSim_Research_Brief.pdf) · [Technical report (PDF)](docs/HumanSim_Technical_Report.pdf) · [LaTeX source](docs/HumanSim_Technical_Report.tex) · [Release v2.0.0](https://github.com/ReviveCoding/HumanSim/releases/tag/v2.0.0) · [Model and data](docs/methods.md) · [Statistical checks](docs/evidence.md)
 
 HumanSim estimates the probability of a survey response for each person and the share of respondents in a county who give that answer. It accounts for changes in population composition and calibrates its predictions on a separate sample of households.
 
@@ -15,6 +15,8 @@ Compared with raking-weighted logistic regression, HumanSim V19 reduced county m
 | 2019 | 1,197,388 | 0.0859950 | 0.0835513 | 1.75444 pp | 1.36560 pp |
 
 In absolute terms, county MAE fell by 0.332 and 0.389 percentage points (pp). HumanSim reduced county MAE in 39 of 43 states in 2017 and 40 of 43 in 2019. It reduced Brier loss in 42 and 43 states, respectively.
+
+After adjustment for multiple comparisons, HumanSim had significantly lower errors on both measures than five of the 12 models tested in 2019. County MAE fell by 12.84% relative to XGBoost, 17.72% relative to CatBoost and 24.09% relative to TabPFN.
 
 The two samples covered 2,368,129 evaluation records, six binary outcomes and 412 counties. Both methods used the same calibration households and procedure, with access to the same predictors. The study weighted counties equally within each state and states equally overall. The geography available in the public files limits coverage of small and rural counties.
 
