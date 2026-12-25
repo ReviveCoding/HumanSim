@@ -1,0 +1,842 @@
+% HumanSim. Build with tectonic HumanSim_Technical_Report.tex.
+% All tables, figures and references are self-contained.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,left=.81in,right=.81in,top=.90in,bottom=.81in,headheight=21pt,headsep=15pt,footskip=27pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,tabularx,ragged2e,tikz,mathpazo}
+\usepackage[scaled=.91]{helvet}
+\usepackage{microtype,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{162D42}
+\definecolor{muted}{HTML}{475D70}
+\definecolor{teal}{HTML}{006C65}
+\definecolor{rust}{HTML}{9B4921}
+\definecolor{rulecol}{HTML}{B6C8CF}
+\definecolor{pale}{HTML}{EDF5F4}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,
+pdftitle={HumanSim | Individual Response Probabilities and County Rates in Repeated Surveys},pdfauthor={Jinwoo Bae},
+pdfsubject={Survey response prediction and small-area estimation. Paired evaluation on ACS and BRFSS survey data.}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{8.5}{10}\selectfont\bfseries\color{ink}HUMANSIM\hspace{9pt}\textcolor{rulecol}{/}\hspace{9pt}\textcolor{muted}{TECHNICAL REPORT}}
+\fancyhead[R]{\sffamily\fontsize{8.5}{10}\selectfont\color{teal}\bfseries\headtopic}
+\fancyfoot[L]{\sffamily\fontsize{8.5}{10}\selectfont\color{muted}Jinwoo Bae\hspace{9pt}\textcolor{rulecol}{/}\hspace{9pt}Research software v2.0.0}
+\fancyfoot[R]{\sffamily\fontsize{9}{10}\selectfont\bfseries\color{ink}\thepage\hspace{5pt}\textcolor{rulecol}{/}\hspace{5pt}21}
+\renewcommand{\headrulewidth}{.45pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulecol}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+\newcommand{\headtopic}{}
+\newcommand{\topic}[2]{\renewcommand{\headtopic}{#1}\pdfbookmark[0]{#2}{page\thepage}}
+\newcommand{\kicker}[1]{{\sffamily\fontsize{9.2}{11}\selectfont\bfseries\color{teal}#1\par}\vspace{4pt}}
+\newcommand{\bigtitle}[1]{{\fontsize{24}{27}\selectfont\bfseries\color{ink}\RaggedRight #1\par}\vspace{6pt}}
+\newcommand{\sub}[1]{\par\addvspace{9pt}{\sffamily\fontsize{12.2}{14}\selectfont\bfseries\color{ink}#1\par}\vspace{-1pt}}
+\newcommand{\explain}[1]{{\fontsize{10.2}{13.0}\selectfont\color{muted}#1\par}}
+\newcommand{\lead}[1]{{\fontsize{12}{15}\selectfont\color{muted}#1\par}}
+\newcommand{\lab}[1]{\textsf{\textbf{\textcolor{teal}{#1}}}}
+\newcommand{\field}[1]{\textsf{\textbf{#1}}}
+\newcommand{\barline}{\par\vspace{3pt}\noindent\textcolor{rulecol}{\rule{\linewidth}{.6pt}}\par}
+\newcommand{\boxnote}[2]{\par\addvspace{7pt}\begingroup\setlength{\fboxsep}{10pt}\noindent
+\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\sffamily\fontsize{10}{13}\selectfont\raggedright\textbf{\color{teal}#1}\par\vspace{2pt}\color{ink}#2}}\par\endgroup}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\repolink}[2]{\href{https://github.com/ReviveCoding/HumanSim/blob/v2.0.0/#1}{#2}}
+\newcommand{\paper}[2]{\href{https://doi.org/#1}{#2}}
+\newcommand{\pp}{\mathrm{pp}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\tbl}{\sffamily\fontsize{9.65}{12.1}\selectfont\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.22}}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.2pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.1}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\proofdone}{\unskip\nobreak\hfill\(\square\)}
+\newcommand{\alg}[1]{\textsf{\textbf{\color{teal}#1}}}
+\newcommand{\T}{\mathsf T}
+\newcommand{\B}{\mathcal B}
+\newcommand{\A}{\mathcal A}
+\newcommand{\tight}{\sffamily\fontsize{9.3}{11.5}\selectfont\setlength{\tabcolsep}{3.1pt}\renewcommand{\arraystretch}{1.20}}
+\newcommand{\tabcap}[2]{\par\addvspace{7pt}{\sffamily\fontsize{10.4}{12.3}\selectfont\bfseries\textcolor{teal}{#1}\hspace{7pt}#2\par}\vspace{-2pt}}
+\newcommand{\entry}[3]{\par\addvspace{3.8pt}\noindent\hangindent=23pt\hangafter=1\makebox[23pt][l]{\textsf{\textbf{\textcolor{teal}{\hypertarget{ref#1}{[#1]}}}}}#2\enspace #3\par}
+\newcommand{\citep}[1]{\hyperlink{ref#1}{\textcolor{teal}{[#1]}}}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\begin{document}
+\color{ink}
+\raggedbottom
+
+
+\topic{SURVEY ESTIMATION}{HumanSim. Individual response probabilities and county rates}
+\kicker{TECHNICAL REPORT \quad / \quad 25 DECEMBER 2026}
+{\fontsize{26.5}{30}\selectfont\bfseries\RaggedRight HumanSim\\[2pt]Individual response probabilities and\\county rates in repeated surveys\par}
+\vspace{5pt}
+{\sffamily\fontsize{11}{14}\selectfont\bfseries Jinwoo Bae\hspace{13pt}\textcolor{rulecol}{/}\hspace{13pt}\normalfont\sffamily\small\href{https://github.com/ReviveCoding/HumanSim}{Code and aggregate results}\hspace{10pt}\textcolor{rulecol}{/}\hspace{10pt}\href{https://github.com/ReviveCoding/HumanSim/releases/tag/v2.0.0}{Release v2.0.0}\par}
+\barline
+
+\sub{Abstract}
+A survey forecast serves two purposes when analysts use the same probabilities to predict individual answers and estimate county rates. We evaluated both uses across six binary items in the 2017 and 2019 American Community Survey (ACS). HumanSim V19 fits a penalized logistic model, estimates historical changes in county response rates after accounting for population composition, and calibrates the forecasts on a separate sample of households.
+
+Across 412 counties in 43 states, V19 reduced individual Brier loss by 2.56\% in 2017 and 2.84\% in 2019 relative to raking-weighted logistic regression. County mean absolute error fell by 20.76\% and 22.16\%. Both reductions met the adjusted paired criteria in each year. We selected this comparison for emphasis after examining the results. A decomposition of the archived scores attributes just over 91\% of the Brier reduction in each year to lower within-county variance of prediction errors.
+
+In the 2021 ACS, V21 reduced Brier loss significantly against ten methods that each learned their own mean correction. None of the county differences was significant. We derive an exact expression for the change in Brier loss after a mean adjustment and show why matching even the correct rate can worsen individual predictions. Four further ACS waves and eight health survey waves document how the results vary with the population, comparator and calibration procedure.
+
+\tabcap{Table 1}{Individual Brier loss and county mean absolute error in the ACS}
+{\tbl\begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+\toprule
+\field{Year} & \field{Evaluation records} & \field{Brier loss} & \field{County MAE (pp)}\\
+\midrule
+2017 & 1,170,741 & $0.0866341\to0.0844127$ & $1.59913\to1.26713$\\
+2019 & 1,197,388 & $0.0859950\to0.0835513$ & $1.75444\to1.36560$\\
+\bottomrule
+\end{tabularx}\par}
+\explain{Each pair runs from raked logistic regression to HumanSim V19. The county endpoint is an error in the survey-weighted share giving a recorded answer, in percentage points (pp). The absolute reductions were 0.332 and 0.389 pp.}
+
+\sub{Scope of the comparison}
+The V19 test family included ten prespecified baselines and two additional controls. LightGBM had lower county error than V19 in both years. The results in Table 1 concern the named comparator, the counties recoverable from public geography and a common calibration procedure. Appendix E gives all twelve comparisons.
+
+\newpage
+\topic{01\quad INTRODUCTION}{1. How the two errors diverge}
+\kicker{1 \quad INTRODUCTION}
+\bigtitle{Individual loss and county error}
+\lead{In 2019, HumanSim reduced Brier loss relative to LightGBM by 0.000066. County mean absolute error increased by 0.02254 percentage points. The same forecasts produced both estimates.}
+
+A survey analyst may use one set of probabilities to predict individual responses and to estimate a county rate. The first task rewards variation across people that tracks their answers. In the second, prediction errors of opposite sign cancel before the analyst measures the error. A small, common bias can survive aggregation even when individual predictions improve.
+
+\sub{1.1 \enspace An exact accounting identity}
+Fix a county and a binary item. Let $p_i$ be respondent $i$'s forecast, $y_i$ the recorded answer and $w_i\geq 0$ the survey weight normalized so $\sum_i w_i=1$. Write $e_i=p_i-y_i$, $\bar e=\sum_i w_i e_i$, and use the binary Brier loss (half the sum over the two classes) \citep{1}. The two cell losses are
+\begin{equation}
+ B=\sum_i w_i e_i^2,\qquad A=100|\bar e|\quad\text{(percentage points)}.
+\end{equation}
+\field{Proposition 1.} With the same respondents and weights in both losses,
+\begin{equation}
+ B=\underbrace{\bar e^2}_{\text{squared rate error}}+
+ \underbrace{\sum_i w_i(e_i-\bar e)^2}_{\text{within-county residual variance}} .
+\end{equation}
+\emph{Proof.} Substitute $e_i=(e_i-\bar e)+\bar e$ into (1). The cross term is zero since $\sum_i w_i(e_i-\bar e)=0$. The constant term is $\bar e^2$ by normalization.\proofdone
+
+\sub{1.2 \enspace What changed in the ACS}
+We applied (2) to the county-by-item score summaries before averaging. Define a difference as HumanSim minus comparator. Against raked logit in 2019, Brier loss fell by 0.002444. Of that reduction, 0.002237 came from within-county variation and 0.000207 from squared rate error. The within-county shares of the Brier reductions were 91.14\% in 2017 and 91.54\% in 2019.
+
+Against LightGBM in 2019, the two terms moved in opposite directions. Within-county variance fell by 0.0000753 while squared rate error rose by 0.0000091. Their sum gives the small negative Brier difference above. Neither difference in the two prespecified endpoints met the adjusted test against LightGBM. The decomposition is descriptive and assigns no causal effect to any component of the model.
+
+\sub{1.3 \enspace Implications for estimation}
+HumanSim treats the profile probabilities and the county mean as related quantities with different estimation errors. We estimate a profile model, use historical residuals to adjust regional means, and test both endpoints on a common evaluation roster. Section 6 establishes the limits of reconciling these quantities. Appendix C reports the cell-level accounting behind the percentages above.
+
+\newpage
+\topic{02\quad RELATED WORK}{2. Relation to survey calibration and quantification}
+\kicker{2 \quad RELATED WORK}
+\bigtitle{Survey calibration and small-area estimation}
+
+\sub{2.1 \enspace Reweight the observations}
+Calibration estimators adjust survey weights to respect known auxiliary totals \citep{2}. Raking is a practical example. If the target roster contains more older adults than the historical sample, raking changes the contribution of those adults to estimation. Multilevel calibration weighting extends the idea to higher-order balance and combines it with outcome modeling \citep{3}.
+
+Our raked comparator fits historical weights to state-level demographic margins and county totals from the evaluation roster. It then estimates a main-effects logistic regression. HumanSim uses the same roster to average a richer conditional model. Both procedures use a separate calibration sample for current outcomes. This comparison tests the two systems as fitted. It changes both the historical weighting procedure and the response surface.
+
+\sub{2.2 \enspace Borrow information across areas and time}
+Fay and Herriot \citep{4} combine direct estimates with a regression model for small areas. Rao and Yu \citep{5} incorporate temporal dependence into area estimation. Multilevel regression and poststratification (MRP) fit conditional responses and average over population cells. The US Centers for Disease Control and Prevention (CDC) uses MRP in PLACES \citep{6}.
+
+The PLACES-style baseline here uses demographic effects, a poverty covariate and state and county intercepts. Predictions are poststratified on the common survey roster. The Fay--Herriot implementation adjusts a logistic profile to a county estimate shrunk toward a regression fit. This supplies individual predictions for an estimator originally defined at the area level. Neither comparison evaluates a published government estimate.
+
+\sub{2.3 \enspace Adjust the probabilities}
+Quantification research treats a class proportion as a prediction target in its own right \citep{7}. Heiser, Allikivi and Kull \citep{8} study adjustments that bring the average of probabilistic predictions into agreement with a class distribution. Their results clarify the role of the scoring rule and of knowing the target distribution.
+
+In a county survey, the mean itself is estimated. A second uncertainty arises because the composition of valid respondents can differ from the roster available at prediction time. We distinguish the error of the target estimate from the change in loss induced by assigning that target to individual profiles. Section 6 gives a bounded adjustment, and Appendix B contrasts it with a weighted projection.
+
+\sub{2.4 \enspace Contribution}
+In V22 and V23, the coefficients that combine individual forecasts also determine the contribution of each model to historical county rates. In V23 the rate fit gives more weight to states with larger residuals. The experiments compare the resulting probabilities and rates using the same respondents. The statistical evidence concerns that full procedure. It cannot assign the observed gains to any single design choice.
+
+\newpage
+\topic{03\quad DATA}{3. Repeated cross-sections and household separation}
+\kicker{3 \quad DATA AND STUDY DESIGN}
+\bigtitle{Data available at prediction time}
+\lead{The evaluation roster supplies the demographic mix and survey weights. A separate set of households supplies current answers for calibration.}
+
+\sub{3.1 \enspace American Community Survey}
+We used annual Public Use Microdata Sample files \citep{9}. The main ACS study includes adults with positive person weights in counties identifiable from public use microdata areas (PUMAs). A county qualified when every PUMA touching it lay within that county. The 2017--2021 analyses excluded the District of Columbia and also New Jersey, which had contributed to earlier development. This definition limits geographic coverage, especially for small and rural counties.
+
+A deterministic hash of state, year and household serial number assigned a household to one of 25 buckets. Five buckets supplied current calibration labels. All members of a household shared that assignment. The evaluation roster contributed profile codes, geography and weights. Evaluation answers were masked until the predictions were fixed.
+
+\tabcap{Figure 1}{Information available to the two V19 estimators}
+\begin{center}\vspace{-4pt}
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{9.1}{11}\selectfont,
+flow/.style={->,>=stealth,line width=.7pt,draw=muted},
+source/.style={draw=rulecol,fill=white,minimum width=113pt,minimum height=32pt,inner sep=2pt,align=center},
+method/.style={draw=teal,fill=pale,minimum width=113pt,minimum height=32pt,inner sep=2pt,align=center}]
+\node[source] (h) at (57,98){Historical profiles\\and answers};
+\node[source] (r) at (57,45){Evaluation roster\\without answers};
+\node[method] (v) at (207,98){HumanSim V19\\profile and shift};
+\node[method] (b) at (207,45){Raked logistic\\regression};
+\node[source] (c) at (337,135){Calibration\\households};
+\node[method,minimum width=94pt] (u) at (337,72){Shared state\\and county\\calibration};
+\node[draw=ink,fill=ink,minimum width=75pt,minimum height=39pt,align=center,text=white] (p) at (443,72){Fixed\\forecasts};
+\node[source] (y) at (207,0){Held-out answers};
+\node[source,minimum width=75pt] (s) at (443,0){Paired\\losses};
+\draw[muted,line width=.7pt] (h.east)--(132,98)--(132,45)--(r.east);
+\draw[flow] (132,98)--(v.west);
+\draw[flow] (132,45)--(b.west);
+\fill[muted] (132,98) circle(1.5pt) (132,45) circle(1.5pt);
+\draw[flow] (v.east)--(277,98)|-([yshift=8pt]u.west);
+\draw[flow] (b.east)--(277,45)|-([yshift=-8pt]u.west);
+\draw[flow] (c.south)--(u.north);
+\draw[flow] (u.east)--(p.west);
+\draw[flow] (p.south)--(s.north);
+\draw[flow,dashed,draw=rust] (y.east)--node[above,text=rust,font=\sffamily\scriptsize]{after forecasts are fixed}(s.west);
+\end{tikzpicture}\par\vspace{-6pt}
+\end{center}
+\explain{The demographic roster supplies margins for raking and weights for aggregation. The same calibration rule is fitted separately to each method. Evaluation outcomes enter only at scoring.}
+
+\sub{3.2 \enspace Timing and reuse}
+V19 used 2012--2016 records to predict 2017. For 2019 it added 2018 and excluded the 2017 wave. The two evaluations share geography and training years. V21 kept the historical fits from the 2019 study and updated raking to the 2021 roster. It learned combination weights on 2017 scores. Results from 2019 informed the design. We evaluated V21 on the 2021 wave.
+
+V22 and V23 used the earlier Census geography. Appendix E describes V22. V23 included adults with household relationship codes 0 through 12. In 2005 the household partition assigned 15 buckets to base training, two to calibration and eight to learning combinations. The 2006 and 2007 samples each supplied five calibration buckets. Both sets of forecasts were fixed before either set of evaluation answers was scored.
+
+\newpage
+\topic{03\quad DATA}{3.3. Survey coverage, outcomes and estimands}
+\kicker{3.3 \quad SURVEY COVERAGE}
+\bigtitle{Populations, items and weights}
+
+\tabcap{Table 2}{Calibration and evaluation assignments by experiment}
+{\tight\begin{tabularx}{\linewidth}{@{}Ylrrrrr@{}}
+\toprule
+\field{Study} & \field{Year} & \field{Areas} & \field{Counties} & \field{Items} & \field{Calibration} & \field{Evaluation}\\
+\midrule
+ACS V19 & 2017 & 43 & 412 & 6 & 294,037 & 1,170,741\\
+ & 2019 & 43 & 412 & 6 & 297,458 & 1,197,388\\
+ACS V21 & 2021 & 43 & 412 & 6 & 304,313 & 1,211,878\\
+ACS V22 & 2010 & 44 & 356 & 6 & 242,915 & 973,395\\
+ & 2011 & 44 & 356 & 6 & 239,026 & 957,861\\
+ACS V23 & 2006 & 44 & 356 & 6 & 232,461 & 929,695\\
+ & 2007 & 44 & 356 & 6 & 234,692 & 942,443\\
+\midrule
+BRFSS V25 & 2009 & 47 & 177 & 16 & 31,997 & 129,085\\
+ & 2010 & 47 & 177 & 16 & 32,379 & 129,526\\
+BRFSS V26 & 2011 & 44 & 133 & 16 & 35,523 & 142,600\\
+ & 2012 & 44 & 133 & 16 & 33,629 & 134,910\\
+BRFSS V28 & 2003 & 43 & 127 & 15 & 17,792 & 70,944\\
+ & 2004 & 43 & 127 & 15 & 19,704 & 78,981\\
+BRFSS V30 & 2001 & 43 & 110 & 12 & 12,814 & 51,768\\
+ & 2002 & 43 & 110 & 12 & 13,858 & 55,496\\
+\bottomrule
+\end{tabularx}\par}
+\explain{Areas are states or state-level jurisdictions, including the District of Columbia where eligible. Counts describe records assigned to each role. They do not measure unique people across years.}
+
+\sub{3.4 \enspace Outcomes}
+V19, V21 and V22 used hearing difficulty, employer or union insurance, Medicare, Medicaid or similar coverage, use of a language other than English at home, and foreign-born status. Public records may include edits and imputations. V23 replaced the first four fields with indicators of being married, employment including military service, school attendance and positive Social Security income.
+
+The Behavioral Risk Factor Surveillance System (BRFSS) studies used CDC SMART county files for V25, V26 and V28, and annual files for V30 \citep{10}. Eligibility varied with county identifiers, sample support, questionnaire changes and split forms. The 107,264 V30 evaluation records yielded 1,277,265 valid item answers. Each score uses the item's own valid respondents.
+
+\sub{3.5 \enspace Geographic estimand}
+For either loss $L$ in (1), let $C_s$ be the counties in jurisdiction $s$ and $J$ the item count. Report
+\begin{equation}
+ \mathcal L=\frac1S\sum_{s=1}^S\frac1{|C_s|}\sum_{c\in C_s}
+                 \frac1J\sum_{j=1}^J L_{scj}.
+\end{equation}
+In V23 the age analysis replaces each county's rate error with the mean of its errors for ages 18--44, 45--64 and 65+. It keeps individual Brier loss unchanged. Equal jurisdiction weights make this a measure of performance across the included areas. It is not a national prevalence estimate.
+
+\newpage
+\topic{04\quad ESTIMATOR}{4. Historical profile model and county innovations}
+\kicker{4 \quad THE V19 ESTIMATOR}
+\bigtitle{A common profile grid across years}
+
+\sub{4.1 \enspace Historical probability surface}
+Thirteen age bands, two sex categories, eight race and origin categories and four education levels define 832 profiles per county. We fit each item separately. In training year $t$, we divide person weights by their annual mean and multiply by $0.78^{y-1-t}$ for forecast year $y$. Let $m_j$ and $v_j$ be the resulting total and positive masses in county-profile cell $j$. A cell in this section indexes one county and one profile for a fixed item.
+
+For design matrix $X$, coefficients $b$ and logits $z=Xb$, the objective is
+\begin{equation}
+ L(b)=\sum_j\left[m_j\log(1+\exp z_j)-v_j z_j\right]
+       +\tfrac12 b^\top\Lambda b .
+\end{equation}
+The design includes interactions among all four demographic factors, state and county intercepts and selected varying slopes. Positive diagonal penalties in $\Lambda$ control the variation of each block. Appendix A lists the values. The cell counts preserve the weighted Bernoulli objective exactly because every person in the cell has the same $z_j$.
+
+\field{Proposition 2.} At fixed design and penalties, (4) has a unique finite minimizer.
+
+\emph{Proof.} Put $\pi_j=(1+\exp(-z_j))^{-1}$. For every nonzero $h$,
+\[
+ h^\top\nabla^2 L(b)h
+ =\sum_j m_j\pi_j(1-\pi_j)(X_jh)^2+h^\top\Lambda h
+ \ \geq\ \lambda_{\min}(\Lambda)\|h\|_2^2>0.
+\]
+The unpenalized loss is nonnegative since $0\leq v_j\leq m_j$. Hence $L$ is coercive and continuous, so it attains a minimum. Strict convexity gives uniqueness.\proofdone
+
+\sub{4.2 \enspace Separating composition from local change}
+Let $a_{ct}$ be the vector of observed item proportions in county $c$ and year $t$. Average the fitted profile probabilities over that year's population mix to obtain $\mu_{ct}$. We define the correction residual as observed minus predicted, $u_{ct}=a_{ct}-\mu_{ct}$. This reverses the sign of the scoring error in Section 1. Let $r_t$ be the population-weighted mean of $u_{ct}$ across counties. For the last training year $T$, set $d_c=(u_{cT}-r_T)-\operatorname{mean}_{t<T}(u_{ct}-r_t)$.
+
+With a cross-item covariance estimate $C$ and diagonal sampling variance approximation $V_c$, the historical shift is
+\begin{equation}
+ h_c=\clip\!\left(0.70\, C(C+V_c+10^{-8}I)^{-1}d_c
+             +r_T+0.15(r_T-r_{\mathrm{prev}}),\,-0.045,\,0.045\right).
+\end{equation}
+Here $r_{\mathrm{prev}}$ uses the preceding available training year. Each item receives a county logit offset so its mean on the latest historical mix reaches $\clip(\mu_{cT}+h_c,10^{-6},1-10^{-6})$ within numerical tolerance. The cap in (5) precedes the current survey update. Because fitting and historical residual estimation share records, the variance correction is approximate.
+
+\newpage
+\topic{05\quad CALIBRATION}{5. Shared calibration and the later estimators}
+\kicker{5 \quad CALIBRATION}
+\bigtitle{Current calibration and rate estimation}
+
+\sub{5.1 \enspace Common calibration in V19}
+For each state, item and method, let $z_i$ denote the historical logit. On the calibration sample we fit an intercept $b$ and slope $s$ by minimizing the weighted Bernoulli loss at $b+s z_i$ plus $6b^2+12(s-1)^2$. Multiplying the calibration weights by $\sum w_i/\sum w_i^2$ sets their sum to the Kish effective sample size. The penalty favors an intercept of zero and a slope of one.
+
+For preliminary probability $p_i$, set $W_c=\sum_{i\in c}w_i$, $R_c=\sum_{i\in c}w_i(y_i-p_i)$, $F_c=\sum_{i\in c}w_i p_i(1-p_i)$ and $N_c=\sum_{i\in c}w_i^2p_i(1-p_i)$. The county intercept increment is
+\begin{equation}
+ \delta_c=\clip\!\left[
+ \frac{\hat v}{\hat v+N_c/W_c^2}
+ \frac{R_c}{\max(F_c,10^{-15})},\,-1.5,\,1.5\right],
+ \quad
+ \hat v=\frac{\left[\sum_c (R_c^2-N_c)/W_c^2\right]_++10^{-4}}{|C_s|+4}.
+\end{equation}
+Here $[x]_+=\max(x,0)$. Apply $\delta_c$ on the logit scale. The ratio discounts a residual when its estimated sampling noise is large. Every V19 comparator had access to the same current calibration data and function. The raked baseline first matched historical weights to current demographic margins within states and to county totals, then fit a main-effects logit.
+
+\sub{5.2 \enspace Separate profile and rate objectives}
+V21 combined base predictions for individual risk and learned a separate rate adjustment from historical residuals. The ten matched baselines each had access to this rate-learning procedure using their own predictions. The 2021 test therefore asks whether the combination can improve on methods that can also correct their means.
+
+V22 and V23 share profile coefficients across both tasks. For a convex combination $b$ of profiles, it minimizes
+\begin{equation}
+ b^\top(G+E^\top W E+10^{-5}I)b,\qquad b\geq0,\quad \mathbf 1^\top b=1 ,
+\end{equation}
+where $G$ is the weighted Gram matrix of individual errors, $E$ contains county mean errors and $W$ gives counties equal weight within equally weighted states. By (2), the first two terms together give squared county error twice the weight of within-county variance. The same $b$ combines historical predictions before a separate optimization chooses how much to trust local and state-level corrections. Appendix B derives both objectives for V23. Appendix E describes the V22 rate fit.
+
+\sub{5.3 \enspace Persistence over three survey years}
+V30 splits centered historical errors into a state mean and a within-state deviation. It estimates a persistence coefficient for each component from three years of cross-products, omitting the target state from the moment estimates. Each mean receives gain $3\rho/(1+2\rho)$ for its own clipped estimate $\rho$. Appendix A derives this linear reliability coefficient. V30 then estimates how much of each component carries over to a different period. Appendix G describes this additional fit and the separate calibration parameter selected for each model.
+
+\newpage
+\topic{06\quad MEAN ALIGNMENT}{6. A bounded adjustment and a counterexample}
+\kicker{6 \quad MEAN ALIGNMENT}
+\bigtitle{Matching a target while preserving order}
+\lead{V23 adjusts probabilities within each county and item. The adjustment attains the fitted rate without reversing the ranking of respondents.}
+
+\field{Proposition 3.} Let $p_i\in[0,1]$, $w_i\geq0$, $\sum_iw_i=1$, and $\tau\in[0,1]$. There is a common nondecreasing transformation of the $p_i$ with values in $[0,1]$ and weighted mean $\tau$. The V23 construction requires at most two passes over the probabilities after computing its moments.
+
+\emph{Proof.} Set $\mu=\sum_iw_i p_i$ and $v=\sum_iw_i p_i(1-p_i)$. Compute
+\begin{equation}
+ d=\clip\!\left(\frac{\tau-\mu}{\max(v,10^{-14})},-1,1\right),\qquad
+ r_i=p_i+d p_i(1-p_i),\qquad m=\mu+dv.
+\end{equation}
+The map fixes zero and one. Its derivative $1+d(1-2p)$ is nonnegative on $[0,1]$. Thus the first step preserves bounds and weak order. Its weighted mean is $m$. If $m=\tau$, take $q=r$. Otherwise choose $a=1$ for $\tau>m$ and $a=0$ for $\tau<m$. Put
+\begin{equation}
+ \lambda=\frac{\tau-m}{a-m},\qquad q_i=(1-\lambda)r_i+\lambda a .
+\end{equation}
+The denominator is nonzero and $0\leq\lambda\leq1$. This second map is also nondecreasing and bounded, with weighted mean $m+\lambda(a-m)=\tau$.\proofdone
+
+The implementation skips the second step for gaps below $10^{-12}$. The result concerns the weights used to set the target. A different respondent mix can have a different mean. Ties can arise at boundary targets.
+
+\tabcap{Figure 2}{An exact mean with higher individual loss}
+\begin{center}
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\small]
+\foreach \v/\x in {0/0,0.25/66,0.50/132,0.75/198,1/264}{
+\draw[rulecol,thin] (102+\x,4)--(102+\x,73);
+\node[anchor=north,text=muted,font=\sffamily\scriptsize] at (102+\x,3){\v};}
+\foreach \i/\yy/\x/\z/\labell in {1/62/0.1/0.014285714/0,2/39/0.4/0.171428571/1,3/16/0.9/0.814285714/0}{
+\node[anchor=west] at (0,\yy){Person \i\ \ ($y=\labell$)};
+\draw[ink,line width=.8pt] (102+264*\x,\yy)--(102+264*\z,\yy);
+\draw[ink,fill=white,line width=1pt] (102+264*\x,\yy) circle (3.1pt);
+\fill[teal] (102+264*\z,\yy) circle (3.1pt);}
+\draw[ink,fill=white,line width=1pt] (393,51) circle (3.1pt);
+\node[anchor=west,font=\sffamily\footnotesize] at (399,51){Original};
+\fill[teal] (393,29) circle (3.1pt);
+\node[anchor=west,font=\sffamily\footnotesize] at (399,29){Aligned};
+\end{tikzpicture}
+\end{center}
+\vspace{-5pt}
+\explain{Three equally weighted observations. Open circles are original probabilities. Filled circles are aligned probabilities. The correct mean is $1/3$. This illustration uses synthetic values.}
+
+\field{Counterexample.} For $p=(0.1,0.4,0.9)$ and $y=(0,1,0)$, take $\tau=1/3$. Equation (8) gives $d=-20/21$ and $q=(1,12,57)/70$. Rate error falls from 13.33 pp to zero. Brier loss rises from $0.39333$ to $0.44993$ because the adjustment moves the second person's probability away from the positive answer. Appendix B shows why a squared-distance projection has a different guarantee.
+
+\field{Change in individual loss.} For the exact map, set $h=q-p$ and $\bar y=\sum_i w_i y_i$. Subtracting (2) before and after the update gives
+\[
+ B(q)-B(p)=(\tau-\bar y)^2-(\mu-\bar y)^2
+       +2\operatorname{Cov}_w(p-y,h)+\operatorname{Var}_w(h).
+\]
+The last two terms quantify the change in within-county error. A gain in squared rate accuracy improves individual loss precisely when it exceeds their sum.
+
+\newpage
+\topic{07\quad INFERENCE}{7. Paired inference and multiplicity}
+\kicker{7 \quad STATISTICAL INFERENCE}
+\bigtitle{Testing for improvement on both outcomes}
+\lead{The 2.37 million records in Table 1 help estimate county errors. The comparison in each year has 43 paired observations, one per state.}
+
+\sub{7.1 \enspace Size and geographic consistency of an effect}
+For one endpoint, let $d_s$ be the HumanSim loss minus the comparator loss in state $s$, averaged over counties and items as in (3). Let $\bar d$ be its mean across $S$ states and $w=\sum_s\mathbf 1\{d_s<0\}$. A tie contributes no win. The interval measures average improvement. The sign test checks whether the improvement extends across states.
+
+For trial $k$, the historical protocol specifies a comparison family of size $K$ and a share $a$ of the testing budget for the domain. Define
+\begin{equation}
+ \alpha_k=\frac{0.005a}{k(k+1)},\qquad
+ t_c=t_{S-1,\,1-\alpha_k/(4K)},\qquad
+ [L,U]=\bar d\ \pm\ t_c\,\widehat{\mathrm{SE}}.
+\end{equation}
+Here $t_{\nu,q}$ denotes the $q$ quantile of Student's distribution. The divisor $4K$ accounts for two tails and two endpoints. The standard error is at least the sample standard deviation of $d_s$ divided by $\sqrt S$. Appendix D gives the replicate calculations. With $X\sim\operatorname{Binomial}(S,1/2)$, the decision for a single endpoint is
+\begin{equation}
+ U<0 \quad\text{and}\quad P_{\rm adj}=\min\{1,2K\Pr(X\geq w)\}<\alpha_k.
+\end{equation}
+A joint finding requires (11) for both endpoints against the same method in the same year, domain and calibration condition. Our BRFSS summary requires (11) under both variance procedures.
+
+\tabcap{Table 3}{V19 paired differences against raked logistic regression}
+{\tbl\begin{tabularx}{\linewidth}{@{}lYrrrrr@{}}\toprule
+\field{Year} & \field{Endpoint} & \field{Mean} & \field{Lower} & \field{Upper} & \field{Wins} & \field{Adjusted sign $P$}\\
+\midrule
+2017 & Brier $\times 10^3$ & $-2.22148$ & $-3.51238$ & $-0.93058$ & 42/43 & $1.20\times 10^{-10}$\\
+2017 & MAE (pp) & $-0.33200$ & $-0.64159$ & $-0.02241$ & 39/43 & $3.73\times 10^{-7}$\\
+2019 & Brier $\times 10^3$ & $-2.44376$ & $-3.56881$ & $-1.31870$ & 43/43 & $2.73\times 10^{-12}$\\
+2019 & MAE (pp) & $-0.38884$ & $-0.63391$ & $-0.14378$ & 40/43 & $3.63\times 10^{-8}$\\
+\bottomrule\end{tabularx}\par}
+\explain{Here $K=12$ and $a=1$. The budgets were $1.1905\times10^{-4}$ in 2017 and $8.9286\times10^{-5}$ in 2019. All four upper limits are below zero. The narrowest margin is 0.02241 pp in 2017.}
+
+\sub{7.2 \enspace What the adjustment covers}
+Because $1/[k(k+1)]=1/k-1/(k+1)$, the allocations sum to at most 0.005 over trials if the shares sum to at most one within each trial. With valid marginal tests the union bound needs no independence between models. These budgets cover the specified families. They do not account for unrecorded model searches. The sign calculation assumes independent fair signs under its null. Shared shocks or fitted corrections can couple states, and the Student approximation is conditional on the historical fit and roster. We retain the original indices and report the selected contrast within its full family.
+
+\newpage
+\topic{08\quad ACS RESULTS}{8. Paired results in the ACS}
+\kicker{8 \quad AMERICAN COMMUNITY SURVEY}
+\bigtitle{Paired results in the ACS}
+
+\tabcap{Figure 3}{Paired differences and simultaneous intervals by evaluation year}
+{\centering
+\begin{tikzpicture}[x=1pt,y=1pt]
+\path[use as bounding box] (-1,-18) rectangle (490,212);
+\fill[pale] (0,152) rectangle (488,192);
+\node[anchor=west,font=\sffamily\bfseries\small] at (0,205){Study and baseline};
+\node[font=\sffamily\bfseries\small] at (202,205){Brier difference $\times\,10^3$};
+\node[font=\sffamily\bfseries\small] at (399,205){Rate MAE difference (pp)};
+\foreach \v in {-4,-3,-2,-1,0}{
+ \draw[rulecol,line width=.35pt] ({119+37*(\v+4)},3)--({119+37*(\v+4)},192);
+ \node[anchor=north,font=\sffamily\footnotesize,text=muted] at ({119+37*(\v+4)},0){$\v$};}
+\foreach \v in {-0.6,-0.4,-0.2,0,0.2}{
+ \draw[rulecol,line width=.35pt] ({317+185*(\v+.7)},3)--({317+185*(\v+.7)},192);
+ \node[anchor=north,font=\sffamily\footnotesize,text=muted] at ({317+185*(\v+.7)},0){$\v$};}
+\draw[ink,line width=.8pt] (267,3)--(267,192);
+\draw[ink,line width=.8pt] (446.5,3)--(446.5,192);
+\foreach \y in {108,86,44}{\draw[rulecol,line width=.35pt] (0,\y)--(488,\y);}
+\newcommand{\interval}[6]{
+\draw[#6,line width=1.15pt] ({#1+#2*(#3)},\ry)--({#1+#2*(#5)},\ry);
+\foreach \a in {#3,#5}{\draw[#6,line width=.9pt] ({#1+#2*(\a)},\ry-2.5)--({#1+#2*(\a)},\ry+2.5);}
+\fill[#6] ({#1+#2*(#4)},\ry) circle (2.35pt);}
+\newcommand{\datarow}[9]{\def\ry{#1}
+\node[anchor=west,font=\sffamily\fontsize{9.2}{10}\selectfont] at (0,\ry){#2};
+\interval{267}{37}{#3}{#4}{#5}{#9}
+\interval{446.5}{185}{#6}{#7}{#8}{#9}}
+\datarow{182}{2017\ \ Raked logit}{-3.51238}{-2.22148}{-.93058}{-.64159}{-.33200}{-.02241}{teal}
+\datarow{162}{2019\ \ Raked logit}{-3.56881}{-2.44376}{-1.31870}{-.63391}{-.38884}{-.14378}{teal}
+\datarow{140}{2017\ \ LightGBM}{-.33339}{.00227}{.33793}{-.07386}{.01620}{.10625}{muted}
+\datarow{120}{2019\ \ LightGBM}{-.32196}{-.06625}{.18946}{-.07429}{.02254}{.11937}{muted}
+\datarow{97}{2021\ \ LightGBM}{-.23124}{-.13468}{-.03812}{-.09998}{-.02382}{.05234}{rust}
+\datarow{75}{2006\ \ MRP, county}{-3.00334}{-2.23734}{-1.47135}{-.23438}{-.07377}{.08685}{muted}
+\datarow{55}{2007\ \ MRP, county}{-3.06175}{-2.28925}{-1.51675}{-.24878}{-.09122}{.06635}{muted}
+\datarow{33}{2006\ \ MRP, age}{-3.05704}{-2.23734}{-1.41765}{-.37916}{-.20175}{-.02434}{teal}
+\datarow{13}{2007\ \ MRP, age}{-3.11544}{-2.28925}{-1.46306}{-.33451}{-.19982}{-.06513}{teal}
+\end{tikzpicture}\par}
+
+\explain{Dots give the mean of HumanSim minus comparator. Segments use (10). Negative differences favor HumanSim. Teal marks joint findings. The 2021 row highlights the small Brier gain against matched LightGBM. The last four rows use matched PLACES-style MRP. The age analysis has its own budget.}
+
+\sub{8.1 \enspace Shared calibration in 2017 and 2019}
+Against raked logit, V19 reduced county MAE in 39 of 43 states in 2017 and 40 in 2019. Leaving out one state at a time preserved the joint finding in 41 of 43 checks in 2017 and all 43 in 2019. In 2017 the MAE upper limit rose to $+0.00497$ pp without Iowa and $+0.00188$ pp without Rhode Island. LightGBM had lower county MAE by 0.01620 and 0.02254 pp. Both intervals include zero.
+
+\sub{8.2 \enspace Matched mean correction in 2021}
+V21 improved Brier loss significantly against all ten matched methods. The closest, LightGBM, scored 0.0862326 against 0.0860979 for V21, a 0.156\% reduction with 41 state wins. County MAE fell in all ten comparisons, with no significant difference. A ten-model ensemble scored 1.17095 pp against 1.17671 pp for V21. V22 also had no joint finding that repeated across years (Appendix E).
+
+\sub{8.3 \enspace Rates by age in 2006 and 2007}
+Against calibrated PLACES-style MRP, V23 reduced age-specific MAE from 2.09712 to 1.89537 pp in 2006 and from 2.16688 to 1.96706 pp in 2007. Both the Brier and age-specific findings survived all 44 single-state omissions in each year. County-wide MAE fell by 0.07377 and 0.09122 pp, with upper limits of $+0.08685$ and $+0.06635$ pp. No matched method showed a joint county finding across both years. Appendix F gives all ten comparisons.
+
+\newpage
+\topic{09\quad BRFSS RESULTS}{9. BRFSS transfer and model-specific calibration}
+\kicker{9 \quad BEHAVIORAL RISK FACTOR SURVEILLANCE SYSTEM}
+\bigtitle{Fixed and tuned calibration in BRFSS}
+\lead{Each method entered 24 comparisons across eight waves. Conditions share respondents.}
+
+\tabcap{Table 4}{County-wide results by comparator across V25, V26, V28 and V30}
+{\tight\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\toprule
+\field{Comparator} & \field{Lower Brier} & \field{Brier significant} & \field{Lower MAE} & \field{Both significant}\\
+\midrule
+Raked logit & 24 & 21 & 24 & 0\\
+PLACES-style MRP & 24 & 22 & 21 & 0\\
+Fay--Herriot & 24 & 22 & 20 & 0\\
+Hierarchical logit & 24 & 23 & 24 & 0\\
+Random forest & 24 & 22 & 24 & 0\\
+LightGBM & 24 & 18 & 23 & 0\\
+XGBoost & 24 & 8 & 20 & 0\\
+CatBoost & 24 & 8 & 23 & 0\\
+TabPFN & 24 & 21 & 24 & 0\\
+Persona & 24 & 24 & 24 & 5\\
+\midrule
+\field{All contrasts} & \field{240} & \field{189} & \field{227} & \field{5}\\
+\bottomrule\end{tabularx}\par}
+\explain{Each count favors HumanSim. Significance requires (11) with both variance estimates. V25 and V30 contribute four conditions each. V26 and V28 each contribute eight because they vary the predictor set. Appendix F defines the matched rows.}
+
+\sub{9.1 \enspace Joint findings under fixed calibration}
+All five joint findings came from the language-model persona comparison under fixed calibration. They occurred once in 2009 and for both predictor sets in 2011 and 2012. None survived as a joint finding under model-specific tuning. Against raked logit both observed losses fell in all 24 conditions, with 21 significant Brier reductions and no significant joint result.
+
+\tabcap{Table 5}{V30 against raked logit, with both upper limits on the county difference}
+{\tight\begin{tabularx}{\linewidth}{@{}Yrrrrr@{}}
+\toprule
+\field{Year and policy} & \field{Brier gain} & \field{MAE gain} & \field{$\Delta$ MAE (pp)} & \field{Primary $U$} & \field{Alt.\ $U$}\\
+\midrule
+2001, fixed & 0.44\% & 2.44\% & $-0.05651$ & $+0.15644$ & $+0.14623$\\
+2001, tuned & 0.42\% & 1.92\% & $-0.04419$ & $+0.17579$ & $+0.17579$\\
+2002, fixed & 0.54\% & 3.85\% & $-0.08806$ & $+0.14463$ & $+0.11568$\\
+2002, tuned & 0.53\% & 2.39\% & $-0.05385$ & $+0.14277$ & $+0.13435$\\
+\bottomrule\end{tabularx}\par}
+\explain{Gains are relative reductions. Signed differences and limits are in pp. Brier passed both variance procedures in the two 2002 comparisons. County MAE failed in all four.}
+
+\sub{9.2 \enspace Uncertainty in the 2002 county estimate}
+In 2002, fixed calibration reduced MAE by 0.08806 pp. The primary standard error was 0.03525 pp. At the trial's critical value of 6.602 the required margin was 0.2327 pp. Only 31 of 43 jurisdictions improved, below the required 39. Tuning lowered the raked comparator's MAE from 2.28610 to 2.25189 pp while HumanSim remained at 2.19805 pp. V30 transferred estimates from 2008--2010 through 2003--2004 to the two earlier waves.
+
+\newpage
+\topic{10\quad DISCUSSION}{10. Interpretation, limitations and conclusions}
+\kicker{10 \quad DISCUSSION}
+\bigtitle{Interpretation and limits of the evidence}
+
+\sub{10.1 \enspace Sensitivity to the rate model}
+Adding a rate fit to the V23 profile predictions lowered county MAE by 0.0944 pp in 2006 and 0.0595 pp in 2007. Among the four fitted rate models, the range of county MAE was under 0.005 pp in both years. Allowing independent rate weights gave the lowest county error in 2006. Omitting the extra squared-mean penalty did so in 2007.
+
+\tabcap{Table 6}{V23 development choices evaluated on the two ACS waves}
+{\tbl\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}\toprule
+ & \multicolumn{2}{c}{\field{2006}} & \multicolumn{2}{c}{\field{2007}}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+\field{Specification} & \field{Brier} & \field{County MAE} & \field{Brier} & \field{County MAE}\\
+\midrule
+Profile predictions alone & 0.097118 & 1.433972 & 0.097007 & 1.463944\\
+Separate rate weights & 0.097033 & 1.338937 & 0.096981 & 1.408612\\
+Without state drift & 0.097034 & 1.343447 & 0.096975 & 1.406059\\
+Without extra mean penalty & 0.097027 & 1.340781 & 0.096969 & 1.404175\\
+\field{HumanSim V23} & 0.097034 & 1.339575 & 0.096975 & 1.404420\\
+\bottomrule\end{tabularx}\par}
+\explain{MAE in pp. These are descriptive comparisons. None of the four contrasts with the full estimator met the joint county criterion. The separate fit also changes the rate objective and candidate set.}
+
+\sub{10.2 \enspace Scope of the comparison}
+V19 established a joint advantage over a specific raked model with shared calibration in two ACS samples. Both methods used the same information. They differed in model complexity, and computational budgets varied across the full comparison family. In V21, matching access to the learned rate correction left a consistent individual advantage and smaller, uncertain county differences. Survey years, outcomes and models also changed between studies. The results cannot isolate a causal effect of tuning.
+
+The evaluation assumes access to the target roster and some current responses. Forecasts made before the survey begins would lack both inputs. The rates describe recorded binary outcomes among eligible respondents. They do not estimate willingness to participate, latent traits, or the error relative to an unobserved population census.
+
+\sub{10.3 \enspace A prospective replication}
+A new study could fix the raked model, items, geography, tuning grids and minimum useful MAE reduction before two fresh waves. A power calculation would need the dispersion of paired jurisdiction errors and their shared components. Comparing (9) with the projection in Appendix B at the same target would isolate the assignment step. All results here use previously scored samples. The reserved final evaluation remains sealed.
+
+\newpage
+\topic{APPENDIX A\quad SHRINKAGE}{Appendix A. Penalties and reliability}
+\kicker{APPENDIX A \quad ESTIMATION DETAILS}
+\bigtitle{Penalties and regional shrinkage}
+
+\sub{A.1 \enspace Historical fit}
+Let $A$, $O$ and $E$ denote age, race and origin, and education. V19 uses damped block Newton updates. Raked logit fits the intercept and main effects by a quasi-Newton method. Its margin iterations merge unsupported categories within a state and check the final discrepancy.
+
+\tabcap{Table 7}{V19 penalty coefficients by block}
+{\tight\begin{tabularx}{\linewidth}{@{}Yrlr@{}}\toprule
+\field{Block} & \field{Penalty} & \field{Block} & \field{Penalty}\\
+\midrule
+Intercept & 0.0001 & State and county intercepts & 5, 13\\
+Demographic main effects & 0.5 & State demographic slopes & 36\\
+Global pairs, triples, four-way & 10, 45, 85 & County slopes for $O$, others & 12, 120\\
+State $AO$, $OE$, $AE$ & 135 & County $AO$, $OE$, coarse $AO$ & 160, 90, 65\\
+\bottomrule\end{tabularx}\par}
+\explain{Coarse age groups contain 2, 3, 4 and 4 consecutive age levels. The four main effects include sex.}
+
+\sub{A.2 \enspace Shrinkage in the sampling variance metric}
+For item $j$, approximate the variance of a historical mean by
+$\nu_{ctj}=\sum_{i\in c,t} w_i^2 p_{ij}(1-p_{ij})/(\sum_{i\in c,t}w_i)^2$.
+With $T$ training waves indexed in order, put $v_{cj}=\nu_{cTj}+\sum_{t<T}\nu_{ctj}/(T-1)^2$. Write $\langle\cdot\rangle_c$ for an unweighted mean over $n$ counties. Given the centered changes in Section 4, set
+\[
+ a_j=\left[\left\langle\min(d_{cj}^2,18v_{cj})-v_{cj}\right\rangle_c\right]_+,\qquad
+ Z_{cj}=\frac{d_{cj}}{\sqrt{\langle d_{cj}^2\rangle_c+10^{-12}}},\quad D=\operatorname{diag}(\sqrt a).
+\]
+Then $C=0.65D^2+0.35D Z^\top ZD/n$ is positive semidefinite, as each summand is a Gram matrix up to scale. For $N=\operatorname{diag}(v_c)+10^{-8}I$ and $H=N^{-1/2}CN^{-1/2}$,
+\begin{equation}
+ N^{-1/2}C(C+N)^{-1}N^{1/2}=H(H+I)^{-1}.
+\end{equation}
+Substituting $C=N^{1/2}HN^{1/2}$ proves (12). Every eigenvalue on the right is $\lambda/(1+\lambda)$ with $\lambda\geq0$. Thus the local operator contracts in the $N^{-1}$ norm. Individual coordinates can still grow as the transformation mixes items.
+
+\sub{A.3 \enspace Three-period reliability}
+For a centered state or county component, suppose $X_t=\theta+\epsilon_t$, where the signal has variance $b$ and the three errors have common variance $v$. Take $\theta,\epsilon_1,\epsilon_2,\epsilon_3$ to be centered and pairwise uncorrelated. Minimizing $(1-g)^2b+g^2v/3$ for the predictor $g\bar X$ gives
+\[
+ g=\frac{b}{b+v/3}=\frac{3\rho}{1+2\rho},\qquad \rho=\frac{b}{b+v}.
+\]
+For $b+v>0$, $g'(\rho)=3/(1+2\rho)^2>0$. V30 divides the mean cross-year product by the mean square, clips the ratio to $[0,1]$ and averages the item and pooled estimates. It estimates the two components separately and adds their shrunken means. This optimality result assumes known variances and a stable signal.
+
+\newpage
+\topic{APPENDIX B\quad OPTIMIZATION}{Appendix B. Mixture objectives and projection bound}
+\kicker{APPENDIX B \quad OPTIMIZATION}
+\bigtitle{Mixture weights and a projection bound}
+
+\sub{B.1 \enspace The two optimization problems in V23}
+For one item, let $R_{im}=p_{im}-y_i$ and let $\Omega$ be the diagonal matrix of the respondent weights implied by (3). A mixture with unit weight sum has residual vector $Rb$. Its weighted risk is $b^\top G b$ for $G=R^\top\Omega R$. Averaging each column of $R$ within counties gives $E$. With $W_{cc}=1/(S|C_s|)$, the additional mean penalty is $\|Eb\|_W^2$. Both matrices are positive semidefinite. The positive ridge in (7) gives a unique minimizer on the compact simplex, even for duplicate predictions. Subtracting one constant from every matrix entry changes the objective by a constant on the simplex.
+
+Let $h_c$ denote the current calibrated estimate under $b$. For each base method, form historical estimates from its prediction on the current mix, adding either zero, a pooled historical residual or the local residual. The pooled residual uses local weight $n_{\rm eff}/(n_{\rm eff}+2800)$ and gives the balance to the global residual. Combine each of the three estimates with $b$ to obtain $z_{c\ell}$. The seven columns of $X$ are $h$, the three $z_\ell$, and the three $z_\ell+\operatorname{mean}_{c\in C_s}(h_c-z_{c\ell})$.
+
+For development rates $y_c$, set $u_c=100(X_ca-y_c)$, $m_s=|C_s|^{-1}\sum_{c\in C_s}\sqrt{u_c^2+0.30^2}$. The rate weights $a$ minimize, over the simplex,
+\begin{equation}
+ J(a)=\frac{1}{2S}\sum_s m_s+\frac{\|m\|_2}{2\sqrt S}
+              +0.015\|a-\mathbf 1/7\|_2^2 .
+\end{equation}
+The scalar loss has second derivative $0.30^2/(u^2+0.30^2)^{3/2}>0$. Each $m_s$ is convex and nonnegative. The Euclidean norm is convex and nondecreasing in each coordinate on the nonnegative orthant, so its composition with $m$ is convex. The quadratic term makes the solution unique. The numerical solver uses sequential quadratic programming with tolerance $10^{-12}$. The fitted county target is $\clip(X_ca,0,1)$ on the new roster. The profile and rate fits are sequential. This argument establishes uniqueness for each given its inputs.
+
+\sub{B.2 \enspace Projection when the mean is known}
+\field{Proposition 4.} Use positive normalized weights and the associated inner product. The nearest vector to $p$ in the unit box with mean $\tau$ is $u_i=\clip(p_i+c,0,1)$ for a common $c$. For binary $y$ with weighted mean $\bar y$,
+\begin{equation}
+ B(u)-B(p)\leq-\|p-u\|_w^2+2c(\tau-\bar y).
+\end{equation}
+\emph{Proof.} The clipped mean is continuous in $c$ and spans $[0,1]$. Choose a root. Coordinatewise clipping gives $\langle p+c\mathbf 1-u,z-u\rangle_w\leq0$ for every $z$ in the box. For feasible $z$ the constant term vanishes. Thus $\|p-z\|_w^2\geq\|p-u\|_w^2+\|z-u\|_w^2$. Strict convexity gives uniqueness of $u$. For $z=y$, we have $\langle p-u,y-u\rangle_w\leq c(\tau-\bar y)$. Twice this inner product minus $\|p-u\|_w^2$ is $B(u)-B(p)$, proving (14).\proofdone
+
+When $\tau=\bar y$, any nonzero move by this projection improves Brier loss. In Figure 2 this projection gives $(0,0.25,0.75)$ and loss $0.375$. With an estimated mean the last term can reverse the sign. This comparison with squared-loss adjustment \citep{8} is analytical. The survey results use the fitted procedures described in the text.
+
+\newpage
+\topic{APPENDIX C\quad DECOMPOSITION}{Appendix C. County-level accounting of Brier differences}
+\kicker{APPENDIX C \quad SECONDARY ANALYSIS}
+\bigtitle{Brier differences by component and item}
+
+For each county and item the archived score arrays \citep{11} contain a Brier loss $B$ and two percentages, predicted $P$ and observed $O$. We computed $Q=(P-O)^2/10^4$ and $V=B-Q$ before taking any geographic averages. Table 8 gives differences of those averages. Thus $\Delta B=\Delta Q+\Delta V$ up to rounding. Computing $Q$ by squaring an average absolute error would lose the dispersion of the county errors.
+
+\tabcap{Table 8}{Change in squared county error and within-county residual variance}
+{\tight\begin{tabularx}{\linewidth}{@{}lYrrrr@{}}\toprule
+\field{Year} & \field{Comparator} & \field{$\Delta B$} & \field{$\Delta Q$} & \field{$\Delta V$} & \field{$\Delta$ MAE (pp)}\\
+\midrule
+2017 & Raked logit & $-2.22148$ & $-0.19673$ & $-2.02475$ & $-0.33200$\\
+2019 & Raked logit & $-2.44376$ & $-0.20678$ & $-2.23698$ & $-0.38884$\\
+2017 & LightGBM & $+0.00227$ & $+0.00395$ & $-0.00169$ & $+0.01620$\\
+2019 & LightGBM & $-0.06625$ & $+0.00906$ & $-0.07531$ & $+0.02254$\\
+2021 & Raked logit & $-2.11310$ & $-0.01989$ & $-2.09321$ & $-0.05972$\\
+2021 & LightGBM & $-0.13468$ & $-0.01129$ & $-0.12339$ & $-0.02382$\\
+2006 & PLACES-style MRP & $-2.23734$ & $-0.03585$ & $-2.20149$ & $-0.07377$\\
+2007 & PLACES-style MRP & $-2.28925$ & $-0.05478$ & $-2.23447$ & $-0.09122$\\
+\bottomrule\end{tabularx}\par}
+\explain{The first three differences are multiplied by 1,000. All values are HumanSim minus comparator. The 2021 and 2006--2007 rows use matched rate corrections. The last column uses county-wide MAE.}
+
+\sub{C.1 \enspace Item differences in the main comparison}
+The ratio $\Delta V/\Delta B$ measures the within-county share of a net Brier change. It can exceed one if the squared county error moves in the opposite direction. For V19 against raked logit, both terms fell. The largest individual reductions came from employer or union coverage in each year. The largest county reduction shifted to the language item in 2019.
+
+\tabcap{Table 9}{V19 minus raked logit by item}
+{\tight\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}\toprule
+ & \multicolumn{2}{c}{\field{2017}} & \multicolumn{2}{c}{\field{2019}}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+\field{Recorded item} & \field{$10^3\Delta B$} & \field{$\Delta$ MAE (pp)} & \field{$10^3\Delta B$} & \field{$\Delta$ MAE (pp)}\\
+\midrule
+Hearing difficulty & $-0.1175$ & $-0.0381$ & $-0.0349$ & $-0.0625$\\
+Employer or union coverage & $-3.7289$ & $-0.6324$ & $-4.2515$ & $-0.3801$\\
+Medicare & $-0.2585$ & $-0.1021$ & $-0.2963$ & $-0.1451$\\
+Medicaid or similar public coverage & $-2.8305$ & $-0.3302$ & $-2.4811$ & $-0.3644$\\
+Language other than English at home & $-3.1353$ & $-0.4862$ & $-3.7780$ & $-0.7534$\\
+Foreign-born status & $-3.2582$ & $-0.4031$ & $-3.8208$ & $-0.6276$\\
+\bottomrule\end{tabularx}\par}
+\explain{Every item had a favorable point difference on each scale. These differences have no separate item-level significance designation.}
+
+\sub{C.2 \enspace Verification}
+For the five waves in Table 8, we reconciled the county averages with state losses and published scores. The public state losses recover total V19 and V23 differences. Only the county archives permit the split into squared error and variance.
+
+\newpage
+\topic{APPENDIX D\quad INFERENCE}{Appendix D. Replicate variance and statistical replay}
+\kicker{APPENDIX D \quad INFERENCE DETAILS}
+\bigtitle{Variance estimates and trial accounting}
+
+\tabcap{Table 10}{Trial indices and allocations used for the reported comparisons}
+{\tight\begin{tabularx}{\linewidth}{@{}lYrrrl@{}}\toprule
+\field{Experiment} & \field{Survey years} & \field{Areas $S$} & \field{Trial $k$} & \field{Family $K$} & \field{County / age share}\\
+\midrule
+ACS V19 & 2017, 2019 & 43 & 6, 7 & 12 & 1.0 / 0\\
+ACS V21 & 2021 & 43 & 8 & 26 & 1.0 / 0\\
+ACS V22 & 2010, 2011 & 44 & 9, 10 & 29 & 1.0 / 0\\
+ACS V23 & 2006, 2007 & 44 & 11, 12 & 30 & 0.8 / 0.2\\
+BRFSS V25 & 2009, 2010 & 47 & 13, 14 & 68 & 0.8 / 0.2\\
+BRFSS V26 & 2011, 2012 & 44 & 15, 16 & 68 & 0.8 / 0.2\\
+BRFSS V28 & 2003, 2004 & 43 & 17, 18 & 88 & 0.8 / 0.2\\
+BRFSS V30 & 2001, 2002 & 43 & 19, 20 & 88 & 0.8 / 0.2\\
+\bottomrule\end{tabularx}\par}
+\explain{V30 has 44 pairs per domain per year. All tables retain the original $K$ even when they show a subset of contrasts.}
+
+\sub{D.1 \enspace Paired replicate departures}
+Let $D_{rs}=d_s^{(r)}-d_s$ for a replicate $r$. For $s_0=\operatorname{sd}(d_s)/\sqrt S$ using sample standard deviation, define
+\begin{equation}
+ M(D)=\max\left\{\sum_r\left(\sum_s D_{rs}\right)^2,\ \sum_{r,s}D_{rs}^2\right\},
+ \qquad \widehat{\mathrm{SE}}_{\rm ACS}=\max\{s_0,\sqrt{4M(D)/80}/S\}.
+\end{equation}
+ACS supplies 80 successive difference replicate weights \citep{9}. The first sum aligns replicate indices across states. The second treats states as separate blocks. Their maximum is a sensitivity check for these two treatments. It provides no bound over all dependence structures.
+
+V30 used study-generated perturbations of public survey weights. These are distinct from official survey replicates. Let $F$ and $H$ be 160 full- and 160 half-amplitude departures, and $F_0$ the full departures centered within state over replicates. The two calculations were
+\begin{equation}
+ \widehat{\mathrm{SE}}_1=\max\left\{s_0,\frac{\sqrt{M(F_0)/159}}{S},
+ \frac{2\sqrt{M(H)/160}}{S}\right\},\qquad
+ \widehat{\mathrm{SE}}_2=\max\left\{s_0,\frac{\sqrt{M(F)/160}}{S}\right\}.
+\end{equation}
+The two amplitudes share random draws. The historical fit and roster stay fixed. For V25--V28 we reconstructed both upper limits from the published standard error components.
+
+\sub{D.2 \enspace Public replay}
+The \repolink{humansim/audit.py}{audit} checks 237 ACS and 1,072 BRFSS rows. State losses and replicate moments recover 24 V19, 120 V23 and 176 V30 decisions. Using the separate ACS archive, we also reproduced 26 V21 and 58 V22 decisions. Across all seven ACS waves we checked 9,982 omissions of one state from a paired contrast. These sensitivity checks recompute the tests with one state removed and the fitted predictions held fixed.
+
+\newpage
+\topic{APPENDIX E\quad ACS SCORES}{Appendix E. ACS 2017, 2019 and 2021 scores}
+\kicker{APPENDIX E \quad ACS COMPARISONS}
+\bigtitle{Shared and matched calibration}
+
+\tabcap{Table 11}{V19 and the full comparison family under shared calibration}
+{\tight\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}\toprule
+\field{Estimator} & \field{Brier 2017} & \field{MAE 2017 (pp)} & \field{Brier 2019} & \field{MAE 2019 (pp)}\\
+\midrule
+PLACES-style MRP & 0.0864597 & 1.30944 & 0.0857674 & 1.40117\\
+Fay--Herriot & 0.0864963 & 1.30524 & 0.0857989 & 1.40311\\
+Hierarchical logit & 0.0855059 & 1.25261 & 0.0847960 & 1.35838\\
+Raked logit & 0.0866341 & 1.59913 & 0.0859950 & 1.75444\\
+XGBoost & 0.0851225 & 1.38348 & 0.0844579 & 1.56679\\
+LightGBM & 0.0844104 & 1.25093 & 0.0836175 & 1.34306\\
+CatBoost & 0.0854587 & 1.46852 & 0.0847733 & 1.65963\\
+Random forest & 0.0848897 & 1.39790 & 0.0842263 & 1.59752\\
+Persona & 0.1286166 & 2.79027 & 0.1291544 & 3.01786\\
+TabPFN & 0.0867802 & 1.53836 & 0.0861115 & 1.79901\\
+Local ridge & 0.0845287 & 1.24178 & 0.0837014 & 1.34340\\
+Fixed blend & 0.0845429 & 1.24076 & 0.0837649 & 1.34551\\
+\field{HumanSim} & 0.0844127 & 1.26713 & 0.0835513 & 1.36560\\
+\bottomrule\end{tabularx}\par}
+\explain{Lower scores are better. The first ten rows are the baseline family. Local ridge and the fixed blend are controls. In 2017, both endpoints passed only against raked logit. In 2019 they also passed against XGBoost, CatBoost, random forest and TabPFN.}
+
+\tabcap{Table 12}{V21 in 2021 against ten matched methods and two ensemble controls}
+{\tight\begin{tabularx}{\linewidth}{@{}Yrrrrrr@{}}\toprule
+ & \multicolumn{3}{c}{\field{Individual Brier loss}} & \multicolumn{3}{c}{\field{County MAE}}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+\field{Estimator} & \field{Gain} & \field{Wins} & \field{$10^3 U$} & \field{Gain} & \field{Wins} & \field{$U$ (pp)}\\
+\midrule
+PLACES-style MRP & 2.340\% & 43 & $-1.1939$ & 1.60\% & 28 & $+0.0613$\\
+Fay--Herriot & 2.409\% & 43 & $-1.2430$ & 1.78\% & 28 & $+0.0562$\\
+Hierarchical logit & 1.380\% & 42 & $-0.7169$ & 1.10\% & 25 & $+0.0478$\\
+Raked logit & 2.396\% & 43 & $-1.2164$ & 4.83\% & 32 & $+0.0769$\\
+XGBoost & 0.883\% & 42 & $-0.1509$ & 2.44\% & 30 & $+0.0709$\\
+LightGBM & 0.156\% & 41 & $-0.0381$ & 1.98\% & 31 & $+0.0523$\\
+CatBoost & 1.145\% & 42 & $-0.2821$ & 2.01\% & 28 & $+0.0582$\\
+Random forest & 0.604\% & 43 & $-0.2498$ & 1.98\% & 28 & $+0.0545$\\
+Persona & 33.856\% & 43 & $-40.1167$ & 15.27\% & 40 & $+0.0484$\\
+TabPFN & 2.494\% & 43 & $-1.1909$ & 2.86\% & 29 & $+0.0713$\\
+10-model control & 0.052\% & 33 & $+0.0373$ & -0.49\% & 16 & $+0.0770$\\
+12-model control & 0.040\% & 35 & $+0.0139$ & -0.01\% & 20 & $+0.0158$\\
+\bottomrule\end{tabularx}\par}
+\explain{Gain is $100(1-L_{\rm HumanSim}/L_{\rm comparator})$ in percent. Wins count strict improvements in 43 states. $U$ is the upper limit for the signed difference. HumanSim scored 0.0860979 and 1.17671 pp.}
+
+The ten matched methods carry the suffix \code{\_rate} in the \repolink{results/acs_21.csv}{ACS score table}. Each learns from its own historical errors. The two controls combine multiple models. The 26-comparison family also contains the original fits without matched rate learning and a profile-only control. The TabPFN comparison met the joint criterion only before matched rate learning.
+
+\newpage
+\topic{APPENDIX E\quad ACS SCORES}{Appendix E. Matched rate correction in the 2010 and 2011 ACS}
+\kicker{APPENDIX E \quad ACS COMPARISONS}
+\bigtitle{V22 in the 2010 and 2011 ACS}
+
+The 2010 and 2011 evaluations used the six V19 items in a different geographic frame. Of 44 states, exactly 22 had lower county MAE under V22 than under raked logit in each year. Individual Brier loss fell in 43 states in 2010 and 41 in 2011. The contrast illustrates how much more consistent the individual gain was across states.
+
+\sub{E.1 \enspace Historical data and calibration}
+We selected 356 counties using the 2000 Census geography, excluding New Jersey and the District of Columbia. Eligible adults had positive person weights and household relationship codes 00 through 15. The historical model used 2008 records and 15 of the 25 household buckets in 2009. Of the remaining ten buckets in 2009, two supplied calibration responses and eight supplied the data for fitting the mixture weights. Each evaluation year had its own current calibration sample.
+
+V22 used (7) for individual profiles and the same seven types of rate predictors as V23. It minimized the mean of the smoothed county errors with the same penalty toward uniform weights. V23 added the root mean square of state errors in (13). V22 used the linear adjustment in (9) directly. Each matched comparator could estimate its own rate weights.
+
+\tabcap{Table 13}{Paired V22 differences under matched rate correction}
+{\tight\begin{tabularx}{\linewidth}{@{}Yrrrrrrrr@{}}\toprule
+ & \multicolumn{4}{c}{\field{2010}} & \multicolumn{4}{c}{\field{2011}}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+\field{Comparator} & \field{$10^3\Delta B$} & \field{$\Delta A$} & \field{Wins} & \field{$U_A$} & \field{$10^3\Delta B$} & \field{$\Delta A$} & \field{Wins} & \field{$U_A$}\\
+\midrule
+PLACES-style MRP & $-1.8748$ & $-0.0592$ & 32 & $+0.0615$ & $-1.7620$ & $-0.0802$ & 35 & $+0.0514$\\
+Fay--Herriot & $-1.8925$ & $-0.0769$ & 32 & $+0.0379$ & $-1.7611$ & $-0.0950$ & 35 & $+0.0357$\\
+Hierarchical logit & $-1.1008$ & $-0.0423$ & 32 & $+0.0819$ & $-1.0350$ & $-0.0640$ & 32 & $+0.0713$\\
+Raked logit & $-1.8087$ & $-0.0176$ & 22 & $+0.1305$ & $-1.7005$ & $-0.0241$ & 22 & $+0.1851$\\
+XGBoost & $-0.5751$ & $-0.0834$ & 33 & $+0.0734$ & $-0.5167$ & $-0.1161$ & 35 & $+0.0450$\\
+LightGBM & $-0.2312$ & $-0.0192$ & 29 & $+0.1033$ & $-0.2679$ & $-0.0636$ & 30 & $+0.0605$\\
+CatBoost & $-0.7194$ & $-0.0258$ & 22 & $+0.1523$ & $-0.6792$ & $-0.0405$ & 20 & $+0.1466$\\
+Random forest & $-0.3702$ & $-0.0235$ & 20 & $+0.1295$ & $-0.3692$ & $-0.0398$ & 20 & $+0.1432$\\
+Persona & $-39.8830$ & $-0.1994$ & 34 & $+0.0603$ & $-39.9864$ & $-0.2541$ & 40 & $-0.0496$\\
+TabPFN & $-1.8655$ & $+0.0024$ & 19 & $+0.1749$ & $-1.7553$ & $-0.0213$ & 18 & $+0.1680$\\
+\bottomrule\end{tabularx}\par}
+\explain{Negative differences favor V22. $\Delta A$ and $U_A$ give the county MAE difference and its simultaneous upper limit in pp. Wins count states with lower county MAE. The two years used separate families of 29 comparisons. Both required 38 of 44 state wins per endpoint.}
+
+\sub{E.2 \enspace Replication across waves}
+V22 scored 0.0783375 and 0.0799139 on Brier loss and 1.19838 and 1.30433 pp on county MAE. In both years Brier loss was significantly lower than for nine of ten matched methods. The random forest comparison missed the Brier criterion in each year.
+
+The only joint finding occurred against the persona model in 2011. Its 2010 county comparison had 34 wins and an upper limit of $+0.06029$ pp. No comparator met both criteria in both years. The later V23 study changed the item set and rate estimator, so the 2011 result cannot count as a V23 replication.
+
+\newpage
+\topic{APPENDIX F\quad DOMAINS}{Appendix F. Age-specific effects and BRFSS policies}
+\kicker{APPENDIX F \quad OUTCOMES AND POLICIES}
+\bigtitle{Age-specific estimates and tuning}
+
+\tabcap{Table 14}{Relative error reductions against the ten matched ACS comparators in V23}
+{\tight\begin{tabularx}{\linewidth}{@{}Yrrrrrrrr@{}}\toprule
+ & \multicolumn{4}{c}{\field{2006}} & \multicolumn{4}{c}{\field{2007}}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+\field{Comparator} & \field{Brier} & \field{County} & \field{Age} & \field{Joint} & \field{Brier} & \field{County} & \field{Age} & \field{Joint}\\
+\midrule
+PLACES-style MRP & 2.25\% & 5.22\% & 9.62\% & Yes & 2.31\% & 6.10\% & 9.22\% & Yes\\
+Fay--Herriot & 2.27\% & 4.88\% & 9.17\% & Yes & 2.34\% & 6.13\% & 9.28\% & Yes\\
+Hierarchical logit & 1.90\% & 6.04\% & 7.11\% & No & 1.87\% & 5.86\% & 7.25\% & No\\
+Raked logit & 2.18\% & 3.44\% & 7.93\% & Yes & 2.20\% & 4.49\% & 7.43\% & Yes\\
+XGBoost & 0.42\% & -0.43\% & 2.49\% & No & 0.42\% & 1.05\% & 2.40\% & No\\
+LightGBM & 0.87\% & 7.06\% & 7.51\% & No & 0.93\% & 7.20\% & 7.80\% & No\\
+CatBoost & 0.43\% & 0.65\% & 4.41\% & No & 0.48\% & 1.32\% & 4.05\% & No\\
+Random forest & 0.36\% & 0.36\% & 1.92\% & No & 0.35\% & 0.75\% & 2.15\% & No\\
+Persona & 34.25\% & 18.88\% & 85.12\% & Yes & 34.26\% & 19.18\% & 84.49\% & Yes\\
+TabPFN & 1.86\% & 2.22\% & 8.24\% & Yes & 1.93\% & 3.37\% & 7.37\% & Yes\\
+\bottomrule\end{tabularx}\par}
+\explain{Gains are relative to each comparator, calculated before rounding. County and age refer to MAE. Joint refers to Brier and age MAE under the secondary budget. For the primary county endpoint, only the persona comparison in 2007 passed both tests among these ten methods. \repolink{results/acs_23.csv}{All V23 results}.}
+
+\sub{F.1 \enspace Cancellation across age groups}
+For age band $b$, let $r_b$ be its signed rate error and $\pi_b$ its share of valid respondent weight. The county error in proportion units is $|\sum_b\pi_b r_b|\leq\sum_b\pi_b|r_b|$. The secondary analysis instead computes $\sum_b|r_b|/3$. Equal weighting can change the ordering because the shares differ. Even at equal shares, errors $(0.03,-0.03,0)$ give a perfect county total and age MAE of 2 pp. Errors $(0.01,0.01,0.01)$ cut age MAE in half while increasing county MAE to 1 pp.
+
+\sub{F.2 \enspace Matched BRFSS conditions in Table 4}
+\repolink{results/brfss_25.csv}{V25} uses demographic and geographic information. The D setting includes demographic variables, geography and historical poverty. The X setting also permits household income, physical and mental health days, and body mass index categories. \repolink{results/brfss_26.csv}{V26} and \repolink{results/brfss_28.csv}{V28} use both D and X. \repolink{results/brfss_30.csv}{V30} uses D alone. Each survey wave has a common fixed policy and a separately tuned policy. Table 4 restricts every contrast to the county domain.
+
+For V25 the fixed rows identify the ten eligible methods. We paired the tuned HumanSim entry with the tuned entry of each of those methods in a secondary tabulation. For the remaining versions we used the recorded eligibility flag. The sign test and both upper limits use their original thresholds. Each year's conditions share outcomes.
+
+V30 scored general health, insurance, exercise, asthma, lifetime smoking, diabetes, personal doctor, pneumococcal vaccination, drinking, employment, marital status and children in the household. The prespecified reference in the V30 protocol was the persona baseline. We show the raked comparison in Table 5 to follow the same benchmark used for V19.
+
+\newpage
+\topic{APPENDIX G\quad IMPLEMENTATION}{Appendix G. Baselines and transfer rules}
+\kicker{APPENDIX G \quad IMPLEMENTATION}
+\bigtitle{Model specifications and transfer rules}
+
+\sub{G.1 \enspace V19 implementations}
+The hierarchical logit includes state and county intercepts and state demographic slopes. Local ridge adds demographic pairs and county slopes. The fixed blend assigns weights of 0.10, 0.10, 0.50, 0.15 and 0.15 to PLACES-style MRP, Fay--Herriot, local ridge, LightGBM and XGBoost. The historical fits precede common calibration.
+
+The three boosting fits each used 175 rounds. XGBoost used depth 6 and LightGBM 39 leaves, both with a learning rate of 0.07. CatBoost used depth 7 and rate 0.10. Random forest used 80 trees of depth at most 16, with at least ten training rows per leaf. The frozen TabPFN v2 fit sampled historical contexts with survey weights. For each profile and item, the frozen SmolLM2-135M-Instruct persona normalized the probabilities of yes and no to sum to one. It shared the current calibration step. Each algorithm used its own feature representation and computational budget.
+
+\sub{G.2 \enspace V21 combination weights}
+For each item let $M$ contain current county predictions from the development sample, $y$ its observed rates, $G$ the individual residual Gram matrix and $W$ the county weights of Appendix B. Write $\phi(r)=\sqrt{r^2+10^{-6}}$ and $D(x)=\sum_cW_{cc}\phi(x_c-y_c)$. The two simplex fits were
+\begin{equation}
+ \min_b\ b^\top G b+0.14D(Mb)+10^{-5}\|b\|_2^2,\qquad
+ \min_a\ D(Xa)+0.0002\|a\|_2^2 .
+\end{equation}
+The matrix $X$ appends historical rate estimates as columns alongside current predictions. Each matched baseline uses only its own columns, including common, local and partially pooled errors over one to three years. The ensemble uses several methods' columns. V21 moves the fitted profile mixture toward zero or one to attain the fitted rate, using the linear step in (9) alone.
+
+\sub{G.3 \enspace V30 transfer and calibration strength}
+For each method we compared $g\in\{0,0.1,0.2,0.35,0.5,0.75,1\}$ on 2003 and 2004. The tuned policy minimized the average of Brier and county MAE ratios to $g=0$ within each year. HumanSim selected 0.20, the common fixed value. Raked logit selected 0.75. This multiplier on the spatial correction is separate from the reliability gain of Appendix A.
+
+The archived procedure first estimated persistent geographic errors from 2008--2010. To predict one development year it used the other to estimate how much of that signal transferred. For a historical component $x$ and the corresponding development error $z$, the multiplier was
+\[
+ \clip\!\left(\frac{\langle xz\rangle+0.000025}{\langle x^2\rangle+0.00005},0,1\right).
+\]
+Moments exclude the target state. We averaged item-specific and pooled multipliers separately for state and county components. The selected correction used 75\% of the transferred estimate and 25\% of the centered development error, averaged across the two development years for evaluation. A half-strength adjustment for item validity and a current calibration update completed the fit.
+
+\newpage
+\topic{SOURCES\quad AND SOFTWARE}{References and reproducibility}
+\kicker{REFERENCES AND REPRODUCIBILITY}
+\bigtitle{Sources and research materials}
+
+{\fontsize{10.1}{12.6}\selectfont\setlength{\parskip}{5pt}
+\entry{1}{Brier, G. W. (1950). Verification of forecasts expressed in terms of probability. \emph{Monthly Weather Review}, 78(1), 1--3.}{\href{https://journals.ametsoc.org/doi/10.1175/1520-0493\%281950\%29078\%3C0001\%3AVOFEIT\%3E2.0.CO\%3B2}{Publisher record}.}
+
+\entry{2}{Deville, J.-C., and C.-E. S\"arndal (1992). Calibration estimators in survey sampling. \emph{Journal of the American Statistical Association}, 87(418), 376--382.}{\paper{10.1080/01621459.1992.10475217}{doi:10.1080/01621459.1992.10475217}.}
+
+\entry{3}{Ben-Michael, E., A. Feller, and E. Hartman (2024). Multilevel calibration weighting for survey data. \emph{Political Analysis}, 32(1), 65--83.}{\paper{10.1017/pan.2023.9}{doi:10.1017/pan.2023.9}.}
+
+\entry{4}{Fay, R. E., III, and R. A. Herriot (1979). Estimates of income for small places: An application of James--Stein procedures to census data. \emph{Journal of the American Statistical Association}, 74(366), 269--277.}{\paper{10.1080/01621459.1979.10482505}{doi:10.1080/01621459.1979.10482505}.}
+
+\entry{5}{Rao, J. N. K., and M. Yu (1994). Small-area estimation by combining time-series and cross-sectional data. \emph{Canadian Journal of Statistics}, 22(4), 511--528.}{\paper{10.2307/3315407}{doi:10.2307/3315407}.}
+
+\entry{6}{Centers for Disease Control and Prevention. PLACES methodology. Multilevel regression and poststratification for local health estimates.}{\href{https://www.cdc.gov/places/methodology/}{Methodology and data sources}.}
+
+\entry{7}{Gonz\'alez, P., A. Casta\~no, N. V. Chawla, and J. J. del Coz (2017). A review on quantification learning. \emph{ACM Computing Surveys}, 50(5), article 74.}{\paper{10.1145/3117807}{doi:10.1145/3117807}.}
+
+\entry{8}{Heiser, T. J. T., M.-L. Allikivi, and M. Kull (2020). Shift happens: Adjusting classifiers. In \emph{Machine Learning and Knowledge Discovery in Databases}, ECML PKDD 2019, 55--70. Springer.}{\paper{10.1007/978-3-030-46147-8_4}{Book chapter} and \href{https://arxiv.org/abs/2111.02529}{open manuscript}.}
+
+\entry{9}{U.S. Census Bureau. American Community Survey. Public Use Microdata Sample files and documentation.}{\href{https://www.census.gov/programs-surveys/acs/microdata.html}{Microdata}, \href{https://www2.census.gov/programs-surveys/acs/tech_docs/pums/accuracy/2019AccuracyPUMS.pdf}{2019 accuracy and replicate weights}, and \href{https://www2.census.gov/geo/docs/maps-data/data/rel/2010_Census_Tract_to_2010_PUMA.txt}{2010 geographic relationships}.}
+
+\entry{10}{Centers for Disease Control and Prevention. Behavioral Risk Factor Surveillance System.}{Annual surveys for \href{https://www.cdc.gov/brfss/annual_data/annual_2001.htm}{2001} and \href{https://www.cdc.gov/brfss/annual_data/annual_2002.htm}{2002}. SMART data and documentation for \href{https://www.cdc.gov/brfss/smart/smart_2003.htm}{2003}, \href{https://www.cdc.gov/brfss/smart/smart_2004.htm}{2004}, \href{https://www.cdc.gov/brfss/smart/smart_2009.htm}{2009}, \href{https://www.cdc.gov/brfss/smart/smart_2010.htm}{2010}, \href{https://www.cdc.gov/brfss/smart/smart_2011.htm}{2011} and \href{https://www.cdc.gov/brfss/smart/smart_2012.html}{2012}.}
+
+\entry{11}{Bae, J. (2026). \emph{HumanSim}, release v2.0.0.}{\href{https://github.com/ReviveCoding/HumanSim/tree/28197d70f4e31d8cf2834a414eea41b7e08ac729}{Source at commit \code{28197d7}} and \repolink{results/SHA256SUMS}{aggregate checksums}. The V21 and V23 archives contain the seven ACS waves used for the additional calculations. The V30 archive supplies the transfer protocol and BRFSS replicate losses. These working archives are separate from the public release.}
+}
+
+\sub{Reproducing the public comparisons}
+From the release root in a Python 3.10 or newer virtual environment, run \code{python -m pip install .}, then \code{python -m humansim.audit --all} and \code{python -m unittest discover -s tests -v}. The audit checks 1,309 score rows and reproduces 320 paired decisions. The nine software tests exercise the portable implementation. \code{python -m humansim.demo} uses synthetic observations.
+
+\explain{The release provides a \repolink{humansim/model.py}{V19 fit}, \repolink{humansim/extensions.py}{selected V23 and V30 functions} and a \repolink{docs/evidence.md}{guide to the evidence}. Reconstructing the analysis cohorts, fitting every baseline and regenerating the replicate inputs require the original survey pipelines. No respondent records accompany this report.}
+\end{document}

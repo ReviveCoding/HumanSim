@@ -1,7 +1,7 @@
 # HumanSim
 
 [![Verify](https://github.com/ReviveCoding/HumanSim/actions/workflows/check.yml/badge.svg)](https://github.com/ReviveCoding/HumanSim/actions/workflows/check.yml)
-[Release v2.0.0](https://github.com/ReviveCoding/HumanSim/releases/tag/v2.0.0) · [Model and data](docs/methods.md) · [Statistical checks](docs/evidence.md)
+[Technical report (PDF)](docs/HumanSim_Technical_Report.pdf) · [LaTeX source](docs/HumanSim_Technical_Report.tex) · [Release v2.0.0](https://github.com/ReviveCoding/HumanSim/releases/tag/v2.0.0) · [Model and data](docs/methods.md) · [Statistical checks](docs/evidence.md)
 
 HumanSim estimates the probability of a survey response for each person and the share of respondents in a county who give that answer. It accounts for changes in population composition and calibrates its predictions on a separate sample of households.
 
@@ -45,6 +45,10 @@ $$
 
 Reducing the last term alone improves Brier loss. County MAE depends on $|\bar e|$, so we test it separately.
 
+In the 2017 and 2019 ACS comparisons with raked logit, lower within-county residual variance accounted for 91.14% and 91.54% of the Brier reduction. The remaining reduction came from smaller squared county errors. [Appendix C](docs/HumanSim_Technical_Report.pdf#page=15) derives these shares from archived county-by-item scores. The public state averages alone cannot recover them.
+
+[Section 6](docs/HumanSim_Technical_Report.pdf#page=8) gives a three-person example in which matching the true rate increases Brier loss. Appendix B proves when a weighted projection guarantees an improvement.
+
 ### Estimation and calibration
 
 V19 fits a logistic model with demographic interactions and state and county effects. Positive quadratic penalties on every coefficient make the objective strictly convex, with a unique minimizer for a fixed design. The numerical fit approximates that solution.
@@ -64,6 +68,10 @@ V30 uses three years of residuals to estimate persistence separately for state m
 V21 scored 0.0860979 on Brier loss across 1,211,878 evaluation records, significantly below all ten baselines that used the same procedure to learn a mean correction. The closest baseline was LightGBM at 0.0862326. The relative reduction was 0.156%, with lower loss in 41 of 43 states.
 
 V21 also had lower county MAE in all ten comparisons, but none of those differences was statistically significant. A separate ensemble of the ten baselines achieved 1.17095 pp versus 1.17671 pp for V21. The [2021 results](results/acs_21.csv) mark the ten matched methods with the suffix `_rate`.
+
+### ACS 2010 and 2011, matched county estimates
+
+V22 reduced Brier loss significantly against nine of ten matched methods in each year. Relative to raked logit, county MAE fell by 0.01757 pp in 2010 and 0.02414 pp in 2011, with improvements in 22 of 44 states each year. No matched method showed a significant reduction on both outcomes in both waves. [Paired results](docs/HumanSim_Technical_Report.pdf#page=18) · [Score table](results/acs_23.csv)
 
 ### ACS 2006 and 2007, rates within age groups
 
