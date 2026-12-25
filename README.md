@@ -75,6 +75,8 @@ V22 reduced Brier loss significantly against nine of ten matched methods in each
 
 ### ACS 2006 and 2007, rates within age groups
 
+[Fitted V23 mixture and inference](docs/v23-weights.md) · [Download weights](https://github.com/ReviveCoding/HumanSim/releases)
+
 The V23 study covered 1,872,138 evaluation records in 44 states. A secondary analysis gave equal weight to three age groups within each county. Brier loss and age-specific MAE both fell significantly against each calibrated comparator below in both years.
 
 | Comparator | Brier reduction 2006 | Brier reduction 2007 | Age MAE reduction 2006 | Age MAE reduction 2007 |
@@ -106,7 +108,7 @@ In [V30](results/brfss_30.csv), models trained on later survey years were evalua
 - [Extensions](humansim/extensions.py) provide the V23 profile and rate objectives, bounded probability alignment and V30 three-period residual correction.
 - [Statistical replay](humansim/audit.py) checks the archived comparisons using the original trial indices, multiplicity budgets and variance rules.
 
-Version 2.0.0 is the software release. V19 through V30 identify research experiments on different samples. Rebuilding the surveys, fitting every baseline and generating the replicate weights require the original research pipelines. The public files contain aggregate results and synthetic examples.
+Version 2.0.0 is the software release. V19 through V30 identify research experiments on different samples. Rebuilding the surveys, fitting every baseline and generating the replicate weights require the original research pipelines. The public files include aggregate results, synthetic examples and the fitted V23 combination parameters.
 
 ## Sources
 
