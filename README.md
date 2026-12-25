@@ -77,7 +77,7 @@ V22 reduced Brier loss significantly against nine of ten matched methods in each
 
 ### ACS 2006 and 2007, rates within age groups
 
-[Fitted V23 mixture and inference](docs/v23-weights.md) · [Download weights](https://github.com/ReviveCoding/HumanSim/releases)
+[Fitted V23 mixture and inference](docs/v23-weights.md) · [Download weights](https://github.com/ReviveCoding/HumanSim/releases/download/weights-v23-acs/humansim-v23.npz) · [Release notes and checksums](https://github.com/ReviveCoding/HumanSim/releases/tag/weights-v23-acs)
 
 The V23 study covered 1,872,138 evaluation records in 44 states. A secondary analysis gave equal weight to three age groups within each county. Brier loss and age-specific MAE both fell significantly against each calibrated comparator below in both years.
 
